@@ -3,344 +3,436 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DORYXX — Your identity</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DORYXX — Digital Identity</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
+:root{
+ --bg:#08070d;--panel:#100e18;--panel2:#171321;
+ --purple:#9562f5;--purple2:#713bd0;
+ --text:#f7f4ff;--muted:#898397;--border:#282234;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080808;color:white;font-family:Arial,sans-serif;min-height:100vh}
-header{height:76px;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:space-between;padding:0 8%}
-.logo{font-size:25px;font-weight:900;letter-spacing:4px}
-header span{font-size:11px;color:#777}
-main{max-width:480px;margin:75px auto;padding:0 20px}
-h1{text-align:center;font-size:42px;letter-spacing:7px;margin-bottom:12px}
-.subtitle{text-align:center;color:#777;font-size:13px;margin-bottom:35px}
-.panel,.card{background:#101010;border:1px solid #252525;border-radius:14px;padding:27px}
-.tabs{display:flex;gap:10px;margin-bottom:25px}
-.tab{flex:1;background:#181818;color:#888;border:1px solid #292929;padding:13px;border-radius:7px;cursor:pointer}
-.tab.active{background:white;color:#080808}
-label{display:block;color:#aaa;font-size:12px;margin:16px 0 8px}
-input,textarea{width:100%;padding:13px;background:#090909;color:white;border:1px solid #303030;border-radius:7px;outline:none;font-size:14px}
-input:focus,textarea:focus{border-color:white}
-textarea{resize:vertical;min-height:90px}
-.primary{width:100%;margin-top:22px;padding:14px;border:0;border-radius:7px;background:white;color:#080808;font-weight:bold;cursor:pointer}
-.primary:hover{background:#ccc}
-button:disabled{opacity:.5;cursor:wait}
-.message{font-size:13px;color:#aaa;margin-top:16px;text-align:center;line-height:1.6}
-.error{color:#ff7373}
-.success{color:#8bd6a3}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.dashboard{margin-top:25px}
-.card{margin-top:15px}
-.card h2{font-size:17px;margin-bottom:16px}
-.profile-name{font-size:23px;font-weight:bold;margin:10px 0}
-.muted{color:#777;font-size:13px;line-height:1.6}
-.logout{background:transparent;color:#aaa;border:1px solid #333;padding:10px 15px;border-radius:7px;cursor:pointer}
-footer{text-align:center;padding:35px;color:#555;font-size:11px}
+#auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+background:radial-gradient(ellipse at 50% 20%,#29164b 0%,#100c19 35%,#08070d 75%)}
+.auth-box{width:100%;max-width:410px;background:#100e18eF;border:1px solid var(--border);padding:35px;border-radius:18px;box-shadow:0 20px 80px #0008}
+.logo{font-size:27px;font-weight:900;letter-spacing:5px}
+.purple{color:var(--purple)}
+.auth-box .logo{text-align:center}
+.tagline{text-align:center;color:var(--muted);font-size:13px;margin:12px 0 30px}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tab{flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:12px;border-radius:8px}
+.tab.active{background:var(--purple);color:white;border-color:var(--purple)}
+label{display:block;color:#b9b1c9;font-size:12px;margin:17px 0 8px}
+input,textarea{width:100%;background:#090810;border:1px solid var(--border);color:white;padding:13px;border-radius:8px;outline:none}
+input:focus,textarea:focus{border-color:var(--purple)}
+textarea{resize:vertical;min-height:100px}
+.primary{width:100%;background:var(--purple);color:white;border:0;border-radius:8px;padding:14px;font-weight:bold;margin-top:22px}
+.primary:hover{background:var(--purple2)}
+.message{text-align:center;font-size:13px;line-height:1.5;margin-top:15px;color:var(--muted)}
+.error{color:#ff7777}.success{color:#8cdda9}
+#app{min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:#0d0b13;border-right:1px solid var(--border);padding:27px 17px;display:flex;flex-direction:column;z-index:5}
+.brand{padding:0 12px 35px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:7px}
+.nav-label{color:#625c70;font-size:10px;letter-spacing:2px;padding:10px 12px}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;background:transparent;color:#aaa2b9;border:0;padding:13px 12px;border-radius:8px;text-align:left;margin:3px 0;font-size:13px}
+.nav button:hover,.nav button.active{background:#21172f;color:white}
+.nav button.active{box-shadow:inset 3px 0 var(--purple)}
+.nav-icon{width:20px;text-align:center;color:var(--purple);font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:17px}
+.user-mini{display:flex;align-items:center;gap:10px;padding:10px}
+.avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#9d69ff,#472184);display:grid;place-items:center;font-weight:bold}
+.user-mini small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+.logout{background:transparent;color:#aaa;border:1px solid var(--border);border-radius:7px;padding:10px;width:100%;margin-top:10px}
+.content{margin-left:245px;padding:35px 5%;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:38px}
+.topbar small{color:var(--muted);font-size:12px}
+.topbar h1{font-size:25px;margin-top:7px}
+.status{font-size:11px;color:#a8e8bc;background:#16251c;border:1px solid #244832;padding:9px 13px;border-radius:20px}
+.section{display:none}.section.active{display:block}
+.welcome{background:linear-gradient(115deg,#25143e,#120f1c 75%);border:1px solid #48316b;border-radius:15px;padding:30px;margin-bottom:22px;position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:#965cf52a;right:-60px;top:-100px;filter:blur(8px)}
+.welcome h2{font-size:25px;margin:12px 0}
+.welcome p{font-size:13px;color:#b9adca;line-height:1.7;max-width:480px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#b997ff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:22px;margin-bottom:18px}
+.card h3{font-size:15px;margin-bottom:8px}
+.card p{font-size:12px;color:var(--muted);line-height:1.7}
+.stat{font-size:25px;font-weight:bold;margin:13px 0 5px}
+.preview{border:1px solid #392950;border-radius:13px;padding:25px;text-align:center;background:radial-gradient(ellipse at top,#271640,#100d17 70%)}
+.preview-avatar{width:68px;height:68px;margin:auto;border-radius:22px;background:linear-gradient(135deg,#ad7aff,#50278c);display:grid;place-items:center;font-size:25px;font-weight:bold}
+.preview h2{margin:13px 0 6px;font-size:20px}
+.preview p{color:var(--muted);font-size:12px;line-height:1.6}
+.field{margin-top:17px}
+.field input,.field textarea{margin-top:8px}
+.page-title{font-size:23px;margin-bottom:8px}
+.page-sub{color:var(--muted);font-size:13px;margin-bottom:25px}
+.coming{border:1px dashed #45325e;background:#120e1c;border-radius:13px;padding:35px;text-align:center}
+.coming .symbol{font-size:30px;margin-bottom:15px}
+.coming h3{margin-bottom:10px}
+.coming p{color:var(--muted);font-size:13px;line-height:1.7}
+.save-row{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.save-row .primary{width:auto;padding:13px 25px}
+@media(max-width:750px){
+ .sidebar{position:relative;width:100%;height:auto;bottom:auto;padding:15px}
+ .brand{padding:5px 8px 15px}
+ .nav-label,.sidebar-bottom{display:none}
+ .nav{display:flex;overflow-x:auto;gap:4px}
+ .nav button{white-space:nowrap;width:auto;padding:11px}
+ .content{margin:0;padding:25px 17px}
+ .grid{grid-template-columns:1fr}
+ .topbar{margin-bottom:25px}
+}
 </style>
 </head>
-
 <body>
-<header>
-<div class="logo">DORYXX.</div>
-<span>YOUR IDENTITY. YOUR SPACE.</span>
-</header>
 
-<main>
-<h1>DORYXX</h1>
-<p class="subtitle">Create your own digital identity.</p>
-
-<section id="auth" class="panel">
-<div class="tabs">
-<button type="button" class="tab active" id="loginTab">Connexion</button>
-<button type="button" class="tab" id="registerTab">Inscription</button>
-</div>
-
-<form id="authForm">
-<div id="usernameField" class="hidden">
-<label>Pseudo</label>
-<input id="username" placeholder="Ton pseudo" maxlength="24">
-</div>
-
-<label>Adresse email</label>
-<input id="email" type="email" placeholder="exemple@email.com" required>
-
-<label>Mot de passe</label>
-<input id="password" type="password" placeholder="8 caractères minimum" required minlength="8">
-
-<button class="primary" id="submitBtn" type="submit">Se connecter</button>
-<p id="authMessage" class="message"></p>
-</form>
+<section id="auth">
+ <div class="auth-box">
+  <div class="logo">DORY<span class="purple">XX</span>.</div>
+  <p class="tagline">YOUR IDENTITY. YOUR SPACE.</p>
+  <div class="tabs">
+   <button class="tab active" id="loginTab">Connexion</button>
+   <button class="tab" id="registerTab">Inscription</button>
+  </div>
+  <form id="authForm">
+   <div id="usernameField" class="hidden">
+    <label>Pseudo</label>
+    <input id="username" maxlength="24" placeholder="Ton pseudo">
+   </div>
+   <label>Adresse email</label>
+   <input id="email" type="email" required placeholder="exemple@email.com">
+   <label>Mot de passe</label>
+   <input id="password" type="password" required minlength="8" placeholder="8 caractères minimum">
+   <button class="primary" id="submitBtn">Se connecter</button>
+   <p class="message" id="authMessage"></p>
+  </form>
+ </div>
 </section>
 
-<section id="dashboard" class="dashboard hidden">
-<div class="card">
-<p class="muted">Bienvenue sur DORYXX</p>
-<div class="profile-name" id="welcomeName"></div>
-<p class="muted">Ton compte est connecté.</p>
-<button type="button" class="logout" id="logoutBtn" style="margin-top:18px">Déconnexion</button>
+<div id="app" class="hidden">
+ <aside class="sidebar">
+  <div class="brand">
+   <div class="logo">DORY<span class="purple">XX</span>.</div>
+   <small>DIGITAL IDENTITY PLATFORM</small>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+   <button class="active" data-page="home"><span class="nav-icon">⌂</span> Dashboard</button>
+   <button data-page="editor"><span class="nav-icon">✎</span> Profile editor</button>
+   <button data-page="appearance"><span class="nav-icon">◈</span> Appearance</button>
+   <button data-page="socials"><span class="nav-icon">◎</span> Social links</button>
+  </nav>
+  <div class="nav-label">ACCOUNT</div>
+  <nav class="nav">
+   <button data-page="account"><span class="nav-icon">⚙</span> Settings</button>
+  </nav>
+  <div class="sidebar-bottom">
+   <div class="user-mini">
+    <div class="avatar" id="miniAvatar">D</div>
+    <div><strong id="miniName">Utilisateur</strong><small>Personal account</small></div>
+   </div>
+   <button class="logout" id="logoutBtn">Déconnexion</button>
+  </div>
+ </aside>
+
+ <main class="content">
+  <div class="topbar">
+   <div><small>DORYXX / WORKSPACE</small><h1 id="pageHeading">Dashboard</h1></div>
+   <span class="status">● CONNECTED</span>
+  </div>
+
+  <section class="section active" id="page-home">
+   <div class="welcome">
+    <span class="eyebrow">WELCOME TO DORYXX</span>
+    <h2>Ton espace, tes règles.</h2>
+    <p>Construis ton identité numérique. Personnalise ton profil et prépare ton espace public.</p>
+   </div>
+   <div class="grid">
+    <div class="card">
+     <h3>Mon compte</h3>
+     <div class="stat purple" id="homeName">@user</div>
+     <p>Ton identifiant DORYXX</p>
+    </div>
+    <div class="card">
+     <h3>État du compte</h3>
+     <div class="stat">Actif</div>
+     <p>Tu es connecté à ton espace personnel.</p>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Ton profil</h3>
+    <p>Voici un aperçu de ton identité actuelle.</p>
+    <div class="preview" style="margin-top:18px">
+     <div class="preview-avatar" id="homeAvatar">D</div>
+     <h2 id="homeDisplay">Mon profil</h2>
+     <p id="homeBio">Bienvenue sur mon espace DORYXX.</p>
+     <p class="purple" id="homeHandle">@user</p>
+    </div>
+   </div>
+  </section>
+
+  <section class="section" id="page-editor">
+   <h2 class="page-title">Profile editor</h2>
+   <p class="page-sub">Personnalise les informations de ton profil.</p>
+   <div class="grid">
+    <div class="card">
+     <h3>Informations personnelles</h3>
+     <div class="field">
+      <label>Nom affiché</label>
+      <input id="displayName" maxlength="40" placeholder="Ton nom affiché">
+     </div>
+     <div class="field">
+      <label>Biographie</label>
+      <textarea id="bio" maxlength="300" placeholder="Présente-toi..."></textarea>
+     </div>
+     <div class="save-row">
+      <button class="primary" id="saveBtn">Enregistrer</button>
+      <span class="message" id="saveMessage"></span>
+     </div>
+    </div>
+    <div class="card">
+     <h3>Live preview</h3>
+     <p>Voici comment ton profil apparaîtra dans cet aperçu.</p>
+     <div class="preview" style="margin-top:18px">
+      <div class="preview-avatar" id="editAvatar">D</div>
+      <h2 id="editDisplay">Mon profil</h2>
+      <p id="editBio">Bienvenue sur mon espace DORYXX.</p>
+      <p class="purple" id="editHandle">@user</p>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section class="section" id="page-appearance">
+   <h2 class="page-title">Appearance</h2>
+   <p class="page-sub">Les outils de personnalisation visuelle arrivent.</p>
+   <div class="coming">
+    <div class="symbol">✦</div>
+    <h3>Customize your identity</h3>
+    <p>Fonds vidéo, images, couleurs personnalisées, curseurs et effets visuels seront ajoutés dans la prochaine version.</p>
+   </div>
+  </section>
+
+  <section class="section" id="page-socials">
+   <h2 class="page-title">Social links</h2>
+   <p class="page-sub">Tes réseaux sociaux au même endroit.</p>
+   <div class="coming">
+    <div class="symbol">◎</div>
+    <h3>Connect your socials</h3>
+    <p>Discord, Instagram, TikTok, YouTube et autres liens seront disponibles dans la prochaine version.</p>
+   </div>
+  </section>
+
+  <section class="section" id="page-account">
+   <h2 class="page-title">Account settings</h2>
+   <p class="page-sub">Informations de ton compte.</p>
+   <div class="card">
+    <h3>Adresse email</h3>
+    <p id="accountEmail" style="margin-top:12px"></p>
+   </div>
+   <div class="card">
+    <h3>Identifiant</h3>
+    <p id="accountUsername" style="margin-top:12px"></p>
+   </div>
+  </section>
+ </main>
 </div>
-
-<div class="card">
-<h2>Personnaliser mon profil</h2>
-
-<label>Nom affiché</label>
-<input id="displayName" maxlength="40" placeholder="Ton nom affiché">
-
-<label>Biographie</label>
-<textarea id="bio" maxlength="300" placeholder="Présente-toi..."></textarea>
-
-<button type="button" class="primary" id="saveBtn">Enregistrer mon profil</button>
-<p id="saveMessage" class="message"></p>
-</div>
-
-<div class="card">
-<h2>Mon profil public</h2>
-<p class="muted" id="publicProfile"></p>
-</div>
-</section>
-</main>
-
-<footer>© 2026 DORYXX. All rights reserved.</footer>
 
 <script>
-const SUPABASE_URL = "https://qrcfoxiwmcdcwjalydpl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_7V8kVKVk4YOtcbSXiLhuig_TcfgkDoq";
+const SUPABASE_URL="https://qrcfoxiwmcdcwjalydpl.supabase.co";
+const SUPABASE_KEY="sb_publishable_7V8kVKVk4YOtcbSXiLhuig_TcfgkDoq";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let mode="login";
+let currentUser=null;
+let currentProfile=null;
+let loading=false;
 
-const $ = id => document.getElementById(id);
-
-let mode = "login";
-let currentUser = null;
-let loadingProfile = false;
-
-function message(id,text,type=""){
-  $(id).textContent = text;
-  $(id).className = "message " + type;
+function msg(id,text,type=""){
+ $(id).textContent=text;
+ $(id).className="message "+type;
 }
 
-function setMode(newMode){
-  mode = newMode;
+function setMode(value){
+ mode=value;
+ $("loginTab").classList.toggle("active",value==="login");
+ $("registerTab").classList.toggle("active",value==="register");
+ $("usernameField").classList.toggle("hidden",value!=="register");
+ $("submitBtn").textContent=value==="login"?"Se connecter":"Créer mon compte";
+ msg("authMessage","");
+}
+$("loginTab").onclick=()=>setMode("login");
+$("registerTab").onclick=()=>setMode("register");
 
-  $("loginTab").classList.toggle("active",mode==="login");
-  $("registerTab").classList.toggle("active",mode==="register");
-
-  $("usernameField").classList.toggle("hidden",mode!=="register");
-
-  $("submitBtn").textContent =
-    mode==="login" ? "Se connecter" : "Créer mon compte";
-
-  $("password").autocomplete =
-    mode==="login" ? "current-password" : "new-password";
-
-  message("authMessage","");
+function initials(name){
+ return (name||"D").trim().charAt(0).toUpperCase()||"D";
 }
 
-$("loginTab").addEventListener("click",()=>setMode("login"));
-$("registerTab").addEventListener("click",()=>setMode("register"));
+function showApp(show){
+ $("auth").classList.toggle("hidden",show);
+ $("app").classList.toggle("hidden",!show);
+}
 
-function showDashboard(show){
-  $("auth").classList.toggle("hidden",show);
-  $("dashboard").classList.toggle("hidden",!show);
+function updatePreview(){
+ const display=$("displayName").value.trim()||currentProfile?.username||"Mon profil";
+ const bio=$("bio").value.trim()||"Bienvenue sur mon espace DORYXX.";
+ const letter=initials(display);
+ ["editDisplay","homeDisplay"].forEach(id=>$(id).textContent=display);
+ ["editBio","homeBio"].forEach(id=>$(id).textContent=bio);
+ ["editAvatar","homeAvatar","miniAvatar"].forEach(id=>$(id).textContent=letter);
+}
+$("displayName").addEventListener("input",updatePreview);
+$("bio").addEventListener("input",updatePreview);
+
+function updateProfileUI(profile){
+ currentProfile=profile;
+ const username=profile.username;
+ $("miniName").textContent=profile.display_name||username;
+ $("homeName").textContent="@"+username;
+ $("editHandle").textContent="@"+username;
+ $("homeHandle").textContent="@"+username;
+ $("accountUsername").textContent=username;
+ $("accountEmail").textContent=currentUser.email||"";
+ $("displayName").value=profile.display_name||"";
+ $("bio").value=profile.bio||"";
+ updatePreview();
 }
 
 async function ensureProfile(user){
-  const {data:existing,error} = await db
-    .from("profiles")
-    .select("*")
-    .eq("user_id",user.id)
-    .maybeSingle();
+ const {data:existing,error}=await db.from("profiles")
+  .select("*").eq("user_id",user.id).maybeSingle();
+ if(error) throw error;
+ if(existing) return existing;
 
-  if(error) throw error;
+ const username=user.user_metadata?.username;
+ if(!username) throw new Error("Pseudo introuvable dans ton compte.");
 
-  if(existing) return existing;
-
-  const username = user.user_metadata?.username;
-
-  if(!username){
-    throw new Error("Pseudo introuvable. Reconnecte-toi.");
-  }
-
-  const {data,error:insertError} = await db
-    .from("profiles")
-    .insert({
-      user_id:user.id,
-      username:username,
-      display_name:username,
-      bio:""
-    })
-    .select()
-    .single();
-
-  if(insertError) throw insertError;
-
-  return data;
+ const {data,error:insertError}=await db.from("profiles")
+  .insert({user_id:user.id,username,display_name:username,bio:""})
+  .select().single();
+ if(insertError) throw insertError;
+ return data;
 }
 
 async function loadDashboard(user){
-  if(loadingProfile) return;
-
-  loadingProfile = true;
-  currentUser = user;
-
-  try{
-    const profile = await ensureProfile(user);
-
-    $("welcomeName").textContent = "@"+profile.username;
-    $("displayName").value = profile.display_name || "";
-    $("bio").value = profile.bio || "";
-    $("publicProfile").textContent = "DORYXX / "+profile.username;
-
-    showDashboard(true);
-
-  }catch(error){
-    console.error("Erreur profil :",error);
-    showDashboard(false);
-    message("authMessage",error.message,"error");
-
-  }finally{
-    loadingProfile = false;
-  }
+ if(loading)return;
+ loading=true;
+ currentUser=user;
+ try{
+  const profile=await ensureProfile(user);
+  updateProfileUI(profile);
+  showApp(true);
+ }catch(error){
+  console.error(error);
+  showApp(false);
+  msg("authMessage",error.message,"error");
+ }finally{loading=false}
 }
 
 $("authForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-
-  const btn = $("submitBtn");
-  btn.disabled = true;
-
-  message("authMessage","Chargement...");
-
-  try{
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    if(mode==="register"){
-      const username = $("username").value.trim().toLowerCase();
-
-      if(!/^[a-z0-9_]{3,24}$/.test(username)){
-        throw new Error("Pseudo : 3 à 24 caractères, lettres, chiffres et _ uniquement.");
-      }
-
-      const {data,error} = await db.auth.signUp({
-        email,
-        password,
-        options:{
-          data:{username},
-          emailRedirectTo:window.location.origin
-        }
-      });
-
-      if(error) throw error;
-
-      if(data.session && data.user){
-        await loadDashboard(data.user);
-      }else{
-        message(
-          "authMessage",
-          "Compte créé ! Vérifie ton adresse email pour confirmer ton inscription.",
-          "success"
-        );
-      }
-
-    }else{
-      const {data,error} = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if(error) throw error;
-
-      await loadDashboard(data.user);
-    }
-
-  }catch(error){
-    console.error("Erreur authentification :",error);
-    message("authMessage",error.message,"error");
-
-  }finally{
-    btn.disabled = false;
+ e.preventDefault();
+ const btn=$("submitBtn");
+ btn.disabled=true;
+ msg("authMessage","Chargement...");
+ try{
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  if(mode==="register"){
+   const username=$("username").value.trim().toLowerCase();
+   if(!/^[a-z0-9_]{3,24}$/.test(username))
+    throw new Error("Pseudo : 3 à 24 caractères, lettres, chiffres et _ uniquement.");
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{username},emailRedirectTo:window.location.origin}
+   });
+   if(error)throw error;
+   if(data.session&&data.user)await loadDashboard(data.user);
+   else msg("authMessage","Compte créé ! Vérifie ton email pour confirmer ton inscription.","success");
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   await loadDashboard(data.user);
   }
+ }catch(error){
+  console.error(error);
+  msg("authMessage",error.message,"error");
+ }finally{btn.disabled=false}
 });
 
-$("saveBtn").addEventListener("click",async()=>{
-  if(!currentUser) return;
+$("saveBtn").onclick=async()=>{
+ if(!currentUser)return;
+ const btn=$("saveBtn");
+ btn.disabled=true;
+ msg("saveMessage","Enregistrement...");
+ try{
+  const {data,error}=await db.from("profiles")
+   .update({
+    display_name:$("displayName").value.trim(),
+    bio:$("bio").value.trim()
+   })
+   .eq("user_id",currentUser.id)
+   .select().single();
+  if(error)throw error;
+  updateProfileUI(data);
+  msg("saveMessage","Modifications enregistrées !","success");
+ }catch(error){
+  console.error(error);
+  msg("saveMessage",error.message,"error");
+ }finally{btn.disabled=false}
+};
 
-  const btn = $("saveBtn");
-  btn.disabled = true;
-
-  message("saveMessage","Enregistrement...");
-
-  try{
-    const {error} = await db
-      .from("profiles")
-      .update({
-        display_name:$("displayName").value.trim(),
-        bio:$("bio").value.trim()
-      })
-      .eq("user_id",currentUser.id);
-
-    if(error) throw error;
-
-    message("saveMessage","Profil enregistré !","success");
-
-  }catch(error){
-    console.error("Erreur sauvegarde :",error);
-    message("saveMessage",error.message,"error");
-
-  }finally{
-    btn.disabled = false;
-  }
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const page=button.dataset.page;
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  $("page-"+page).classList.add("active");
+  const headings={
+   home:"Dashboard",editor:"Profile editor",
+   appearance:"Appearance",socials:"Social links",account:"Settings"
+  };
+  $("pageHeading").textContent=headings[page];
+ });
 });
 
-$("logoutBtn").addEventListener("click",async()=>{
-  const {error} = await db.auth.signOut();
-
-  if(error){
-    alert(error.message);
-    return;
-  }
-
-  currentUser = null;
-  showDashboard(false);
-});
+$("logoutBtn").onclick=async()=>{
+ const {error}=await db.auth.signOut();
+ if(error){alert(error.message);return}
+ currentUser=null;
+ currentProfile=null;
+ showApp(false);
+};
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_IN" && session?.user){
-    loadDashboard(session.user);
-  }
-
-  if(event==="SIGNED_OUT"){
-    currentUser = null;
-    showDashboard(false);
-  }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  showApp(false);
+ }
+ if(event==="SIGNED_IN"&&session?.user&&!currentUser){
+  setTimeout(()=>loadDashboard(session.user),0);
+ }
 });
 
 async function initialize(){
-  try{
-    const {data,error} = await db.auth.getSession();
-
-    if(error) throw error;
-
-    if(data.session?.user){
-      await loadDashboard(data.session.user);
-    }
-
-  }catch(error){
-    console.error("Erreur initialisation :",error);
-    message("authMessage",error.message,"error");
-  }
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session?.user)await loadDashboard(data.session.user);
+ }catch(error){
+  console.error(error);
+  msg("authMessage",error.message,"error");
+ }
 }
-
 initialize();
 </script>
-</body>
-</html>
-
 </body>
 </html>
