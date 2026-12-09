@@ -1,1 +1,174 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DORYXX — Your identity</title>
+<meta name="description" content="Create your own digital identity with DORYXX.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#080808;
+  color:#fff;
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+}
+header{
+  height:85px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 9%;
+  border-bottom:1px solid #1d1d1d;
+}
+.logo{
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:4px;
+}
+nav{display:flex;gap:28px;align-items:center}
+nav a{
+  color:#aaa;
+  text-decoration:none;
+  font-size:14px;
+}
+nav a:hover{color:white}
+.btn{
+  padding:12px 19px;
+  border-radius:8px;
+  border:1px solid #333;
+  background:#fff;
+  color:#080808;
+  font-weight:bold;
+  text-decoration:none;
+  font-size:13px;
+  cursor:pointer;
+  transition:.2s;
+}
+.btn:hover{background:#ccc;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:white}
+main{
+  min-height:75vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:80px 20px;
+}
+.tag{
+  border:1px solid #292929;
+  border-radius:30px;
+  padding:9px 16px;
+  font-size:11px;
+  color:#aaa;
+  letter-spacing:2px;
+  margin-bottom:30px;
+}
+h1{
+  font-size:clamp(55px,10vw,110px);
+  letter-spacing:12px;
+  font-weight:900;
+  margin-bottom:20px;
+}
+h1 span{color:#777}
+.subtitle{
+  max-width:490px;
+  color:#888;
+  line-height:1.8;
+  font-size:15px;
+}
+.actions{
+  display:flex;
+  gap:13px;
+  margin-top:35px;
+}
+.features{
+  max-width:1050px;
+  margin:0 auto;
+  padding:35px 25px 100px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+}
+.feature{
+  padding:27px;
+  border:1px solid #222;
+  background:#0d0d0d;
+  border-radius:12px;
+}
+.feature h3{font-size:15px;margin-bottom:12px}
+.feature p{font-size:13px;color:#777;line-height:1.7}
+.icon{font-size:23px;margin-bottom:20px}
+footer{
+  border-top:1px solid #1c1c1c;
+  padding:30px;
+  text-align:center;
+  color:#555;
+  font-size:12px;
+}
+@media(max-width:650px){
+  header{padding:0 5%}
+  nav{gap:10px}
+  nav a:first-child{display:none}
+  .features{grid-template-columns:1fr}
+  h1{letter-spacing:5px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">DORYXX.</div>
+  <nav>
+    <a href="#features">Fonctionnalités</a>
+    <a href="#about">À propos</a>
+    <a href="#account" class="btn btn-outline">Connexion</a>
+    <a href="#account" class="btn">S'inscrire</a>
+  </nav>
+</header>
+
+<main id="about">
+  <div class="tag">YOUR IDENTITY. YOUR SPACE.</div>
+  <h1>DORY<span>XX</span></h1>
+  <p class="subtitle">
+    Create your own digital identity.
+    Personalize your space, express yourself
+    and share your world with everyone.
+  </p>
+  <div class="actions">
+    <a href="#account" class="btn">Get started ↗</a>
+    <a href="#features" class="btn btn-outline">Discover</a>
+  </div>
+</main>
+
+<section class="features" id="features">
+  <div class="feature">
+    <div class="icon">◈</div>
+    <h3>Your profile</h3>
+    <p>Create a unique profile with your own style, images and social links.</p>
+  </div>
+  <div class="feature">
+    <div class="icon">♫</div>
+    <h3>Your music</h3>
+    <p>Add your favorite music and customize your personal experience.</p>
+  </div>
+  <div class="feature">
+    <div class="icon">✦</div>
+    <h3>Your experience</h3>
+    <p>Customize your backgrounds, animations and visual effects.</p>
+  </div>
+</section>
+
+<section id="account" style="text-align:center;padding:45px 20px 85px">
+  <h2 style="font-size:25px;margin-bottom:15px">Your space starts here.</h2>
+  <p style="color:#777;font-size:14px">DORYXX is getting ready.</p>
+</section>
+
+<footer>
+  © 2026 DORYXX. All rights reserved.
+</footer>
+
+</body>
+</html>
