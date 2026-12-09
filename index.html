@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,22 +6,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DORYXX — Your identity</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080808;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-header{height:76px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 8%}
+body{background:#080808;color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{height:76px;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:space-between;padding:0 8%}
 .logo{font-size:25px;font-weight:900;letter-spacing:4px}
-header span{color:#777;font-size:12px}
+header span{font-size:11px;color:#777}
 main{max-width:480px;margin:75px auto;padding:0 20px}
 h1{text-align:center;font-size:42px;letter-spacing:7px;margin-bottom:12px}
 .subtitle{text-align:center;color:#777;font-size:13px;margin-bottom:35px}
-.panel{background:#101010;border:1px solid #252525;border-radius:14px;padding:27px}
+.panel,.card{background:#101010;border:1px solid #252525;border-radius:14px;padding:27px}
 .tabs{display:flex;gap:10px;margin-bottom:25px}
-.tab{flex:1;background:#181818;color:#888;border:1px solid #292929;padding:12px;border-radius:7px;cursor:pointer}
-.tab.active{background:#fff;color:#080808}
+.tab{flex:1;background:#181818;color:#888;border:1px solid #292929;padding:13px;border-radius:7px;cursor:pointer}
+.tab.active{background:white;color:#080808}
 label{display:block;color:#aaa;font-size:12px;margin:16px 0 8px}
 input,textarea{width:100%;padding:13px;background:#090909;color:white;border:1px solid #303030;border-radius:7px;outline:none;font-size:14px}
-input:focus,textarea:focus{border-color:#888}
+input:focus,textarea:focus{border-color:white}
 textarea{resize:vertical;min-height:90px}
 .primary{width:100%;margin-top:22px;padding:14px;border:0;border-radius:7px;background:white;color:#080808;font-weight:bold;cursor:pointer}
 .primary:hover{background:#ccc}
@@ -30,7 +32,7 @@ button:disabled{opacity:.5;cursor:wait}
 .success{color:#8bd6a3}
 .hidden{display:none!important}
 .dashboard{margin-top:25px}
-.card{background:#101010;border:1px solid #252525;border-radius:12px;padding:22px;margin-top:15px}
+.card{margin-top:15px}
 .card h2{font-size:17px;margin-bottom:16px}
 .profile-name{font-size:23px;font-weight:bold;margin:10px 0}
 .muted{color:#777;font-size:13px;line-height:1.6}
@@ -38,8 +40,8 @@ button:disabled{opacity:.5;cursor:wait}
 footer{text-align:center;padding:35px;color:#555;font-size:11px}
 </style>
 </head>
-<body>
 
+<body>
 <header>
 <div class="logo">DORYXX.</div>
 <span>YOUR IDENTITY. YOUR SPACE.</span>
@@ -51,21 +53,21 @@ footer{text-align:center;padding:35px;color:#555;font-size:11px}
 
 <section id="auth" class="panel">
 <div class="tabs">
-<button class="tab active" id="loginTab">Connexion</button>
-<button class="tab" id="registerTab">Inscription</button>
+<button type="button" class="tab active" id="loginTab">Connexion</button>
+<button type="button" class="tab" id="registerTab">Inscription</button>
 </div>
 
 <form id="authForm">
 <div id="usernameField" class="hidden">
 <label>Pseudo</label>
-<input id="username" placeholder="Ton pseudo" maxlength="24" autocomplete="username">
+<input id="username" placeholder="Ton pseudo" maxlength="24">
 </div>
 
 <label>Adresse email</label>
-<input id="email" type="email" placeholder="exemple@email.com" required autocomplete="email">
+<input id="email" type="email" placeholder="exemple@email.com" required>
 
 <label>Mot de passe</label>
-<input id="password" type="password" placeholder="8 caractères minimum" required minlength="8" autocomplete="current-password">
+<input id="password" type="password" placeholder="8 caractères minimum" required minlength="8">
 
 <button class="primary" id="submitBtn" type="submit">Se connecter</button>
 <p id="authMessage" class="message"></p>
@@ -77,7 +79,7 @@ footer{text-align:center;padding:35px;color:#555;font-size:11px}
 <p class="muted">Bienvenue sur DORYXX</p>
 <div class="profile-name" id="welcomeName"></div>
 <p class="muted">Ton compte est connecté.</p>
-<button class="logout" id="logoutBtn" style="margin-top:18px">Déconnexion</button>
+<button type="button" class="logout" id="logoutBtn" style="margin-top:18px">Déconnexion</button>
 </div>
 
 <div class="card">
@@ -89,7 +91,7 @@ footer{text-align:center;padding:35px;color:#555;font-size:11px}
 <label>Biographie</label>
 <textarea id="bio" maxlength="300" placeholder="Présente-toi..."></textarea>
 
-<button class="primary" id="saveBtn">Enregistrer mon profil</button>
+<button type="button" class="primary" id="saveBtn">Enregistrer mon profil</button>
 <p id="saveMessage" class="message"></p>
 </div>
 
@@ -106,37 +108,48 @@ footer{text-align:center;padding:35px;color:#555;font-size:11px}
 const SUPABASE_URL = "https://qrcfoxiwmcdcwjalydpl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7V8kVKVk4YOtcbSXiLhuig_TcfgkDoq";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let mode = "login";
-let currentUser = null;
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const $ = id => document.getElementById(id);
 
-function message(id, text, type="") {
+let mode = "login";
+let currentUser = null;
+let loadingProfile = false;
+
+function message(id,text,type=""){
   $(id).textContent = text;
   $(id).className = "message " + type;
 }
 
-function setMode(newMode) {
+function setMode(newMode){
   mode = newMode;
+
   $("loginTab").classList.toggle("active",mode==="login");
   $("registerTab").classList.toggle("active",mode==="register");
+
   $("usernameField").classList.toggle("hidden",mode!=="register");
-  $("submitBtn").textContent = mode==="login" ? "Se connecter" : "Créer mon compte";
-  $("password").autocomplete = mode==="login" ? "current-password" : "new-password";
+
+  $("submitBtn").textContent =
+    mode==="login" ? "Se connecter" : "Créer mon compte";
+
+  $("password").autocomplete =
+    mode==="login" ? "current-password" : "new-password";
+
   message("authMessage","");
 }
 
-$("loginTab").onclick = () => setMode("login");
-$("registerTab").onclick = () => setMode("register");
+$("loginTab").addEventListener("click",()=>setMode("login"));
+$("registerTab").addEventListener("click",()=>setMode("register"));
 
-function showDashboard(show) {
+function showDashboard(show){
   $("auth").classList.toggle("hidden",show);
   $("dashboard").classList.toggle("hidden",!show);
 }
 
-async function ensureProfile(user) {
+async function ensureProfile(user){
   const {data:existing,error} = await db
     .from("profiles")
     .select("*")
@@ -149,8 +162,8 @@ async function ensureProfile(user) {
 
   const username = user.user_metadata?.username;
 
-  if(!username) {
-    throw new Error("Ton profil n'a pas encore de pseudo. Contacte le support.");
+  if(!username){
+    throw new Error("Pseudo introuvable. Reconnecte-toi.");
   }
 
   const {data,error:insertError} = await db
@@ -165,21 +178,33 @@ async function ensureProfile(user) {
     .single();
 
   if(insertError) throw insertError;
+
   return data;
 }
 
-async function loadDashboard(user) {
+async function loadDashboard(user){
+  if(loadingProfile) return;
+
+  loadingProfile = true;
   currentUser = user;
-  try {
+
+  try{
     const profile = await ensureProfile(user);
-    $("welcomeName").textContent = "@" + profile.username;
+
+    $("welcomeName").textContent = "@"+profile.username;
     $("displayName").value = profile.display_name || "";
     $("bio").value = profile.bio || "";
-    $("publicProfile").textContent = "DORYXX / " + profile.username;
+    $("publicProfile").textContent = "DORYXX / "+profile.username;
+
     showDashboard(true);
-  } catch(error) {
+
+  }catch(error){
+    console.error("Erreur profil :",error);
     showDashboard(false);
     message("authMessage",error.message,"error");
+
+  }finally{
+    loadingProfile = false;
   }
 }
 
@@ -188,16 +213,17 @@ $("authForm").addEventListener("submit",async e=>{
 
   const btn = $("submitBtn");
   btn.disabled = true;
+
   message("authMessage","Chargement...");
 
-  try {
+  try{
     const email = $("email").value.trim();
     const password = $("password").value;
 
-    if(mode==="register") {
+    if(mode==="register"){
       const username = $("username").value.trim().toLowerCase();
 
-      if(!/^[a-z0-9_]{3,24}$/.test(username)) {
+      if(!/^[a-z0-9_]{3,24}$/.test(username)){
         throw new Error("Pseudo : 3 à 24 caractères, lettres, chiffres et _ uniquement.");
       }
 
@@ -212,36 +238,45 @@ $("authForm").addEventListener("submit",async e=>{
 
       if(error) throw error;
 
-      if(data.session) {
+      if(data.session && data.user){
         await loadDashboard(data.user);
-      } else {
-        message("authMessage","Compte créé ! Vérifie ton adresse email pour confirmer ton inscription.","success");
+      }else{
+        message(
+          "authMessage",
+          "Compte créé ! Vérifie ton adresse email pour confirmer ton inscription.",
+          "success"
+        );
       }
 
-    } else {
+    }else{
       const {data,error} = await db.auth.signInWithPassword({
-        email,password
+        email,
+        password
       });
 
       if(error) throw error;
+
       await loadDashboard(data.user);
     }
 
-  } catch(error) {
+  }catch(error){
+    console.error("Erreur authentification :",error);
     message("authMessage",error.message,"error");
-  } finally {
+
+  }finally{
     btn.disabled = false;
   }
 });
 
-$("saveBtn").onclick = async()=>{
+$("saveBtn").addEventListener("click",async()=>{
   if(!currentUser) return;
 
   const btn = $("saveBtn");
   btn.disabled = true;
+
   message("saveMessage","Enregistrement...");
 
-  try {
+  try{
     const {error} = await db
       .from("profiles")
       .update({
@@ -253,36 +288,59 @@ $("saveBtn").onclick = async()=>{
     if(error) throw error;
 
     message("saveMessage","Profil enregistré !","success");
-  } catch(error) {
+
+  }catch(error){
+    console.error("Erreur sauvegarde :",error);
     message("saveMessage",error.message,"error");
-  } finally {
+
+  }finally{
     btn.disabled = false;
   }
-};
+});
 
-$("logoutBtn").onclick = async()=>{
+$("logoutBtn").addEventListener("click",async()=>{
   const {error} = await db.auth.signOut();
-  if(error) {
+
+  if(error){
     alert(error.message);
     return;
   }
+
   currentUser = null;
   showDashboard(false);
-};
+});
 
 db.auth.onAuthStateChange((event,session)=>{
-  if(session?.user && !currentUser) {
-    setTimeout(()=>loadDashboard(session.user),0);
-  } else if(!session?.user) {
+  if(event==="SIGNED_IN" && session?.user){
+    loadDashboard(session.user);
+  }
+
+  if(event==="SIGNED_OUT"){
     currentUser = null;
     showDashboard(false);
   }
 });
 
-(async()=>{
-  const {data} = await db.auth.getSession();
-  if(data.session) await loadDashboard(data.session.user);
-})();
+async function initialize(){
+  try{
+    const {data,error} = await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(data.session?.user){
+      await loadDashboard(data.session.user);
+    }
+
+  }catch(error){
+    console.error("Erreur initialisation :",error);
+    message("authMessage",error.message,"error");
+  }
+}
+
+initialize();
 </script>
+</body>
+</html>
+
 </body>
 </html>
