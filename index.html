@@ -3,172 +3,287 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DORYXX — Your identity</title>
-<meta name="description" content="Create your own digital identity with DORYXX.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{
-  background:#080808;
-  color:#fff;
-  font-family:Arial,Helvetica,sans-serif;
-  min-height:100vh;
-}
-header{
-  height:85px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 9%;
-  border-bottom:1px solid #1d1d1d;
-}
-.logo{
-  font-size:25px;
-  font-weight:900;
-  letter-spacing:4px;
-}
-nav{display:flex;gap:28px;align-items:center}
-nav a{
-  color:#aaa;
-  text-decoration:none;
-  font-size:14px;
-}
-nav a:hover{color:white}
-.btn{
-  padding:12px 19px;
-  border-radius:8px;
-  border:1px solid #333;
-  background:#fff;
-  color:#080808;
-  font-weight:bold;
-  text-decoration:none;
-  font-size:13px;
-  cursor:pointer;
-  transition:.2s;
-}
-.btn:hover{background:#ccc;transform:translateY(-2px)}
-.btn-outline{background:transparent;color:white}
-main{
-  min-height:75vh;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
-  padding:80px 20px;
-}
-.tag{
-  border:1px solid #292929;
-  border-radius:30px;
-  padding:9px 16px;
-  font-size:11px;
-  color:#aaa;
-  letter-spacing:2px;
-  margin-bottom:30px;
-}
-h1{
-  font-size:clamp(55px,10vw,110px);
-  letter-spacing:12px;
-  font-weight:900;
-  margin-bottom:20px;
-}
-h1 span{color:#777}
-.subtitle{
-  max-width:490px;
-  color:#888;
-  line-height:1.8;
-  font-size:15px;
-}
-.actions{
-  display:flex;
-  gap:13px;
-  margin-top:35px;
-}
-.features{
-  max-width:1050px;
-  margin:0 auto;
-  padding:35px 25px 100px;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:15px;
-}
-.feature{
-  padding:27px;
-  border:1px solid #222;
-  background:#0d0d0d;
-  border-radius:12px;
-}
-.feature h3{font-size:15px;margin-bottom:12px}
-.feature p{font-size:13px;color:#777;line-height:1.7}
-.icon{font-size:23px;margin-bottom:20px}
-footer{
-  border-top:1px solid #1c1c1c;
-  padding:30px;
-  text-align:center;
-  color:#555;
-  font-size:12px;
-}
-@media(max-width:650px){
-  header{padding:0 5%}
-  nav{gap:10px}
-  nav a:first-child{display:none}
-  .features{grid-template-columns:1fr}
-  h1{letter-spacing:5px}
-}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{height:76px;border-bottom:1px solid #202020;display:flex;align-items:center;justify-content:space-between;padding:0 8%}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px}
+header span{color:#777;font-size:12px}
+main{max-width:480px;margin:75px auto;padding:0 20px}
+h1{text-align:center;font-size:42px;letter-spacing:7px;margin-bottom:12px}
+.subtitle{text-align:center;color:#777;font-size:13px;margin-bottom:35px}
+.panel{background:#101010;border:1px solid #252525;border-radius:14px;padding:27px}
+.tabs{display:flex;gap:10px;margin-bottom:25px}
+.tab{flex:1;background:#181818;color:#888;border:1px solid #292929;padding:12px;border-radius:7px;cursor:pointer}
+.tab.active{background:#fff;color:#080808}
+label{display:block;color:#aaa;font-size:12px;margin:16px 0 8px}
+input,textarea{width:100%;padding:13px;background:#090909;color:white;border:1px solid #303030;border-radius:7px;outline:none;font-size:14px}
+input:focus,textarea:focus{border-color:#888}
+textarea{resize:vertical;min-height:90px}
+.primary{width:100%;margin-top:22px;padding:14px;border:0;border-radius:7px;background:white;color:#080808;font-weight:bold;cursor:pointer}
+.primary:hover{background:#ccc}
+button:disabled{opacity:.5;cursor:wait}
+.message{font-size:13px;color:#aaa;margin-top:16px;text-align:center;line-height:1.6}
+.error{color:#ff7373}
+.success{color:#8bd6a3}
+.hidden{display:none!important}
+.dashboard{margin-top:25px}
+.card{background:#101010;border:1px solid #252525;border-radius:12px;padding:22px;margin-top:15px}
+.card h2{font-size:17px;margin-bottom:16px}
+.profile-name{font-size:23px;font-weight:bold;margin:10px 0}
+.muted{color:#777;font-size:13px;line-height:1.6}
+.logout{background:transparent;color:#aaa;border:1px solid #333;padding:10px 15px;border-radius:7px;cursor:pointer}
+footer{text-align:center;padding:35px;color:#555;font-size:11px}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">DORYXX.</div>
-  <nav>
-    <a href="#features">Fonctionnalités</a>
-    <a href="#about">À propos</a>
-    <a href="#account" class="btn btn-outline">Connexion</a>
-    <a href="#account" class="btn">S'inscrire</a>
-  </nav>
+<div class="logo">DORYXX.</div>
+<span>YOUR IDENTITY. YOUR SPACE.</span>
 </header>
 
-<main id="about">
-  <div class="tag">YOUR IDENTITY. YOUR SPACE.</div>
-  <h1>DORY<span>XX</span></h1>
-  <p class="subtitle">
-    Create your own digital identity.
-    Personalize your space, express yourself
-    and share your world with everyone.
-  </p>
-  <div class="actions">
-    <a href="#account" class="btn">Get started ↗</a>
-    <a href="#features" class="btn btn-outline">Discover</a>
-  </div>
+<main>
+<h1>DORYXX</h1>
+<p class="subtitle">Create your own digital identity.</p>
+
+<section id="auth" class="panel">
+<div class="tabs">
+<button class="tab active" id="loginTab">Connexion</button>
+<button class="tab" id="registerTab">Inscription</button>
+</div>
+
+<form id="authForm">
+<div id="usernameField" class="hidden">
+<label>Pseudo</label>
+<input id="username" placeholder="Ton pseudo" maxlength="24" autocomplete="username">
+</div>
+
+<label>Adresse email</label>
+<input id="email" type="email" placeholder="exemple@email.com" required autocomplete="email">
+
+<label>Mot de passe</label>
+<input id="password" type="password" placeholder="8 caractères minimum" required minlength="8" autocomplete="current-password">
+
+<button class="primary" id="submitBtn" type="submit">Se connecter</button>
+<p id="authMessage" class="message"></p>
+</form>
+</section>
+
+<section id="dashboard" class="dashboard hidden">
+<div class="card">
+<p class="muted">Bienvenue sur DORYXX</p>
+<div class="profile-name" id="welcomeName"></div>
+<p class="muted">Ton compte est connecté.</p>
+<button class="logout" id="logoutBtn" style="margin-top:18px">Déconnexion</button>
+</div>
+
+<div class="card">
+<h2>Personnaliser mon profil</h2>
+
+<label>Nom affiché</label>
+<input id="displayName" maxlength="40" placeholder="Ton nom affiché">
+
+<label>Biographie</label>
+<textarea id="bio" maxlength="300" placeholder="Présente-toi..."></textarea>
+
+<button class="primary" id="saveBtn">Enregistrer mon profil</button>
+<p id="saveMessage" class="message"></p>
+</div>
+
+<div class="card">
+<h2>Mon profil public</h2>
+<p class="muted" id="publicProfile"></p>
+</div>
+</section>
 </main>
 
-<section class="features" id="features">
-  <div class="feature">
-    <div class="icon">◈</div>
-    <h3>Your profile</h3>
-    <p>Create a unique profile with your own style, images and social links.</p>
-  </div>
-  <div class="feature">
-    <div class="icon">♫</div>
-    <h3>Your music</h3>
-    <p>Add your favorite music and customize your personal experience.</p>
-  </div>
-  <div class="feature">
-    <div class="icon">✦</div>
-    <h3>Your experience</h3>
-    <p>Customize your backgrounds, animations and visual effects.</p>
-  </div>
-</section>
+<footer>© 2026 DORYXX. All rights reserved.</footer>
 
-<section id="account" style="text-align:center;padding:45px 20px 85px">
-  <h2 style="font-size:25px;margin-bottom:15px">Your space starts here.</h2>
-  <p style="color:#777;font-size:14px">DORYXX is getting ready.</p>
-</section>
+<script>
+const SUPABASE_URL = "https://qrcfoxiwmcdcwjalydpl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7V8kVKVk4YOtcbSXiLhuig_TcfgkDoq";
 
-<footer>
-  © 2026 DORYXX. All rights reserved.
-</footer>
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+let mode = "login";
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+
+function message(id, text, type="") {
+  $(id).textContent = text;
+  $(id).className = "message " + type;
+}
+
+function setMode(newMode) {
+  mode = newMode;
+  $("loginTab").classList.toggle("active",mode==="login");
+  $("registerTab").classList.toggle("active",mode==="register");
+  $("usernameField").classList.toggle("hidden",mode!=="register");
+  $("submitBtn").textContent = mode==="login" ? "Se connecter" : "Créer mon compte";
+  $("password").autocomplete = mode==="login" ? "current-password" : "new-password";
+  message("authMessage","");
+}
+
+$("loginTab").onclick = () => setMode("login");
+$("registerTab").onclick = () => setMode("register");
+
+function showDashboard(show) {
+  $("auth").classList.toggle("hidden",show);
+  $("dashboard").classList.toggle("hidden",!show);
+}
+
+async function ensureProfile(user) {
+  const {data:existing,error} = await db
+    .from("profiles")
+    .select("*")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(error) throw error;
+
+  if(existing) return existing;
+
+  const username = user.user_metadata?.username;
+
+  if(!username) {
+    throw new Error("Ton profil n'a pas encore de pseudo. Contacte le support.");
+  }
+
+  const {data,error:insertError} = await db
+    .from("profiles")
+    .insert({
+      user_id:user.id,
+      username:username,
+      display_name:username,
+      bio:""
+    })
+    .select()
+    .single();
+
+  if(insertError) throw insertError;
+  return data;
+}
+
+async function loadDashboard(user) {
+  currentUser = user;
+  try {
+    const profile = await ensureProfile(user);
+    $("welcomeName").textContent = "@" + profile.username;
+    $("displayName").value = profile.display_name || "";
+    $("bio").value = profile.bio || "";
+    $("publicProfile").textContent = "DORYXX / " + profile.username;
+    showDashboard(true);
+  } catch(error) {
+    showDashboard(false);
+    message("authMessage",error.message,"error");
+  }
+}
+
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const btn = $("submitBtn");
+  btn.disabled = true;
+  message("authMessage","Chargement...");
+
+  try {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+
+    if(mode==="register") {
+      const username = $("username").value.trim().toLowerCase();
+
+      if(!/^[a-z0-9_]{3,24}$/.test(username)) {
+        throw new Error("Pseudo : 3 à 24 caractères, lettres, chiffres et _ uniquement.");
+      }
+
+      const {data,error} = await db.auth.signUp({
+        email,
+        password,
+        options:{
+          data:{username},
+          emailRedirectTo:window.location.origin
+        }
+      });
+
+      if(error) throw error;
+
+      if(data.session) {
+        await loadDashboard(data.user);
+      } else {
+        message("authMessage","Compte créé ! Vérifie ton adresse email pour confirmer ton inscription.","success");
+      }
+
+    } else {
+      const {data,error} = await db.auth.signInWithPassword({
+        email,password
+      });
+
+      if(error) throw error;
+      await loadDashboard(data.user);
+    }
+
+  } catch(error) {
+    message("authMessage",error.message,"error");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("saveBtn").onclick = async()=>{
+  if(!currentUser) return;
+
+  const btn = $("saveBtn");
+  btn.disabled = true;
+  message("saveMessage","Enregistrement...");
+
+  try {
+    const {error} = await db
+      .from("profiles")
+      .update({
+        display_name:$("displayName").value.trim(),
+        bio:$("bio").value.trim()
+      })
+      .eq("user_id",currentUser.id);
+
+    if(error) throw error;
+
+    message("saveMessage","Profil enregistré !","success");
+  } catch(error) {
+    message("saveMessage",error.message,"error");
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$("logoutBtn").onclick = async()=>{
+  const {error} = await db.auth.signOut();
+  if(error) {
+    alert(error.message);
+    return;
+  }
+  currentUser = null;
+  showDashboard(false);
+};
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(session?.user && !currentUser) {
+    setTimeout(()=>loadDashboard(session.user),0);
+  } else if(!session?.user) {
+    currentUser = null;
+    showDashboard(false);
+  }
+});
+
+(async()=>{
+  const {data} = await db.auth.getSession();
+  if(data.session) await loadDashboard(data.session.user);
+})();
+</script>
 </body>
 </html>
